@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "servicio-transcripcion-local"
+version = "0.1.0"
+description = "Transcripción de voz local con faster-whisper en una GPU NVIDIA o en la CPU, para Linux y Windows."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "faster-whisper>=1.2.1,<2",
+    "ctranslate2>=4.6,<5",
+    "numpy>=2",
+]
+
+[project.optional-dependencies]
+# cuBLAS y cuDNN por pip, sin CUDA Toolkit ni sudo. Sin este extra el motor corre en CPU.
+cuda = ["nvidia-cublas-cu12>=12.9", "nvidia-cudnn-cu12>=9,<10"]
+dev = ["pytest>=9", "ruff>=0.17", "build>=1.2"]
+
+[project.urls]
+Repository = "https://github.com/TheShimmyXD/servicio-transcripcion-local"
+
+[tool.setuptools]
+packages = ["transcripcion_local"]
+
+[tool.python-programmer]
+# Tipo de proyecto para check_structure.py: librería sin interfaz, como una CLI.
+type = "cli"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: errores básicos, I: orden de imports, UP: sintaxis moderna,
+# B: errores frecuentes, SIM: simplificaciones, T20: prohíbe print, RUF100: noqa sobrantes.
+select = ["E", "F", "I", "UP", "B", "SIM", "T20", "RUF100"]
+# La longitud de línea la resuelve `ruff format`; no se duplica el aviso.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["T20"]

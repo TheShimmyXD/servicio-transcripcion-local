@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.claude/
+*.wav
+*.flac
+secure_credentials.json
+local_settings.json
+logs/
