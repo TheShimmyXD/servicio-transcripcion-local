@@ -2,7 +2,7 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
-## [0.1.0] - sin publicar
+## [0.1.0] - 2026-12-15
 
 ### Agregado
 - `load_engine(EngineConfig)`: carga faster-whisper en `auto`, `cuda` o `cpu`, con índice de GPU y precisión; `auto` sin GPU pasa a CPU con aviso.
