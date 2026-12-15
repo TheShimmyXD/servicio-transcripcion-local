@@ -9,7 +9,7 @@ transcripcion_local: transcripcion de voz local con faster-whisper, en GPU NVIDI
 
 from __future__ import annotations
 
-from transcripcion_local.audio import SAMPLE_RATE, load_audio
+from transcripcion_local.audio import SAMPLE_RATE, audio_seconds, load_audio
 from transcripcion_local.config import EngineConfig
 from transcripcion_local.cuda import prepare_cuda_libraries
 from transcripcion_local.engine import Engine, cuda_device_count, engine_versions, load_engine
@@ -36,6 +36,7 @@ __all__ = [
     "VramSampler",
     "Word",
     "__version__",
+    "audio_seconds",
     "cuda_device_count",
     "engine_versions",
     "gpu_identity",
