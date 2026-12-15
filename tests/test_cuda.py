@@ -65,3 +65,15 @@ def test_windows_adds_each_dir_once(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("PATH", "C:\\previo")
     cuda.add_windows_dll_directories([str(tmp_path), str(tmp_path)])
     assert os.environ["PATH"].split(os.pathsep).count(str(tmp_path)) == 1
+
+
+def test_windows_registers_dirs_already_in_inherited_path(monkeypatch, tmp_path: Path) -> None:
+    # Un hijo hereda el PATH de un padre preparado, pero no sus carpetas de DLL.
+    added: list[str] = []
+    monkeypatch.setattr(cuda.os, "add_dll_directory", added.append, raising=False)
+    monkeypatch.setattr(cuda, "_dll_directories", {})
+    monkeypatch.setenv("PATH", os.pathsep.join([str(tmp_path), "C:\\previo"]))
+    cuda.add_windows_dll_directories([str(tmp_path)])
+    cuda.add_windows_dll_directories([str(tmp_path)])
+    assert added == [str(tmp_path)]
+    assert os.environ["PATH"].split(os.pathsep).count(str(tmp_path)) == 1

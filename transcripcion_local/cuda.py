@@ -24,8 +24,8 @@ logger = logging.getLogger(__name__)
 CUDA_LIB_PACKAGES = ("nvidia.cublas", "nvidia.cudnn")
 # En Windows las DLL vienen en bin/; en Linux los .so, en lib/.
 CUDA_LIB_SUBDIR = "bin" if sys.platform == "win32" else "lib"
-# Cada os.add_dll_directory vale mientras su objeto siga vivo.
-_dll_directories: list[object] = []
+# Cada os.add_dll_directory vale mientras su objeto siga vivo: se guarda por carpeta.
+_dll_directories: dict[str, object] = {}
 
 
 def cuda_library_dirs() -> list[str]:
@@ -59,13 +59,20 @@ def prepare_cuda_libraries(module: str, project_root: Path) -> None:
 
 
 def add_windows_dll_directories(dirs: list[str]) -> None:
-    """Anade cada carpeta a la busqueda de DLL del proceso y al PATH, una sola vez."""
+    """
+    Anade cada carpeta a la busqueda de DLL del proceso y al PATH, una sola vez.
+
+    El PATH no basta: CTranslate2 no encuentra cuBLAS por el PATH, solo por las carpetas
+    de os.add_dll_directory. Un proceso hijo hereda el PATH de un padre ya preparado (un
+    banco que lanza la consola), pero no esas carpetas: se registran aunque ya esten en
+    el PATH.
+    """
     path = os.environ.get("PATH", "")
     for lib_dir in dirs:
-        if lib_dir in path.split(os.pathsep):
-            continue
-        _dll_directories.append(os.add_dll_directory(lib_dir))
-        path = os.pathsep.join([lib_dir, path]).rstrip(os.pathsep)
+        if lib_dir not in _dll_directories:
+            _dll_directories[lib_dir] = os.add_dll_directory(lib_dir)
+        if lib_dir not in path.split(os.pathsep):
+            path = os.pathsep.join([lib_dir, path]).rstrip(os.pathsep)
     os.environ["PATH"] = path
 
 
