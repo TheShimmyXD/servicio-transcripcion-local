@@ -14,7 +14,7 @@ Desde el wheel adjunto a cada [release](https://github.com/TheShimmyXD/servicio-
 
 ```bash
 # Con GPU NVIDIA (trae cuBLAS y cuDNN por pip)
-pip install "servicio-transcripcion-local[cuda] @ https://github.com/TheShimmyXD/servicio-transcripcion-local/releases/download/v0.1.0/servicio_transcripcion_local-0.1.0-py3-none-any.whl"
+pip install "servicio-transcripcion-local[cuda] @ https://github.com/TheShimmyXD/servicio-transcripcion-local/releases/download/v0.2.0/servicio_transcripcion_local-0.2.0-py3-none-any.whl"
 
 # Solo CPU: la misma URL sin [cuda]
 ```

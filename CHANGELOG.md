@@ -2,7 +2,7 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.2.0] - 2026-12-15
 
 ### Agregado
 - Comando `transcribir` (y `python -m transcripcion_local`): una o varias grabaciones a `.txt` con marcas de tiempo y `.srt`, con modelo, dispositivo, idioma, vocabulario (`--hotwords`), VAD y modo sin conexión; expande comodines también en PowerShell y cmd.

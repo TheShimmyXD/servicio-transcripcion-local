@@ -22,7 +22,7 @@ from transcripcion_local.errors import (
 from transcripcion_local.gpu import VramSampler, gpu_identity, has_nvidia_smi, memory_used_mib
 from transcripcion_local.results import Segment, Word
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "SAMPLE_RATE",
