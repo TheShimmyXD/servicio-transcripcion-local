@@ -2,7 +2,7 @@
 
 Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.2.1] - 2026-12-15
 
 ### Corregido
 - `prepare_cuda_libraries` en Windows registra las carpetas de cuBLAS y cuDNN con `os.add_dll_directory` aunque ya estén en el PATH. Un proceso hijo hereda el PATH de un padre ya preparado (un banco que lanza la consola), pero no esas carpetas, y CTranslate2 no encuentra cuBLAS por el PATH: fallaba con «cublas64_12.dll is not found».

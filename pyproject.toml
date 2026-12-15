@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "servicio-transcripcion-local"
-version = "0.2.0"
+version = "0.2.1"
 description = "Transcripción de voz local con faster-whisper en una GPU NVIDIA o en la CPU, para Linux y Windows, sin ffmpeg instalado."
 readme = "README.md"
 license = "MIT"
