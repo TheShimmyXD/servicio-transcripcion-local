@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "servicio-transcripcion-local"
 version = "0.1.0"
-description = "Transcripción de voz local con faster-whisper en una GPU NVIDIA o en la CPU, para Linux y Windows."
+description = "Transcripción de voz local con faster-whisper en una GPU NVIDIA o en la CPU, para Linux y Windows, sin ffmpeg instalado."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,7 +14,12 @@ dependencies = [
     "faster-whisper>=1.2.1,<2",
     "ctranslate2>=4.6,<5",
     "numpy>=2",
+    # Decodifica cualquier formato sin ffmpeg instalado (ya lo trae faster-whisper).
+    "av>=14",
 ]
+
+[project.scripts]
+transcribir = "transcripcion_local.cli:main"
 
 [project.optional-dependencies]
 # cuBLAS y cuDNN por pip, sin CUDA Toolkit ni sudo. Sin este extra el motor corre en CPU.
