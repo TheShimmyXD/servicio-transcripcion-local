@@ -55,7 +55,7 @@ Carga el modelo una vez y deja junto a cada audio (o en `--output-dir`) un `.txt
 | `--device` | `auto` | `auto`, `cuda` o `cpu` |
 | `--compute-type` | `int8` | Precisión de CTranslate2 |
 | `--language` | `es` | Idioma del audio, o `auto` para detectarlo |
-| `--hotwords` | ninguna | Vocabulario propio del proceso (siglas, sistemas, nombres), separado por comas |
+| `--hotwords` | ninguna | Vocabulario propio del proceso (siglas, sistemas, nombres), separado por comas. Caben unos 40 tokens (de 10 a 25 términos): se usan los primeros y un aviso dice cuáles se omiten, así que pon primero los más importantes |
 | `--formats` | `txt,srt` | Formatos de salida |
 | `--output-dir` | carpeta del audio | Dónde escribir las salidas |
 | `--no-vad` | VAD activo | Por defecto se saltan los silencios, que en reuniones generan texto inventado |
@@ -93,7 +93,7 @@ for segment in engine.transcribe(load_audio(Path("audio.wav")), language="es", w
 
 ### Transcribir (`Engine.transcribe`)
 
-Recibe audio float32 mono a 16 kHz (`load_audio` lo saca de cualquier archivo de audio o video con PyAV y `audio_seconds` da su duración) y devuelve una lista de `Segment(start, end, text, words, avg_logprob)`. Con `words=True`, cada tramo trae sus `Word(start, end, text, probability)`. Opciones: `beam_size`, `vad_filter`, `hotwords` e `initial_prompt` (pistas de vocabulario), `condition_on_previous_text` y `hallucination_silence_threshold` (freno de bucles), y `on_progress`, que recibe el fin de cada tramo en segundos.
+Recibe audio float32 mono a 16 kHz (`load_audio` lo saca de cualquier archivo de audio o video con PyAV y `audio_seconds` da su duración) y devuelve una lista de `Segment(start, end, text, words, avg_logprob)`. Con `words=True`, cada tramo trae sus `Word(start, end, text, probability)`. Opciones: `beam_size`, `vad_filter`, `hotwords` e `initial_prompt` (pistas de vocabulario; `hotwords` se recorta a los primeros términos que caben en 40 tokens, ver `hotwords.py`), `condition_on_previous_text` y `hallucination_silence_threshold` (freno de bucles), y `on_progress`, que recibe el fin de cada tramo en segundos.
 
 ### Errores
 

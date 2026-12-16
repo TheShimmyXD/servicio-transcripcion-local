@@ -16,6 +16,7 @@ from typing import Any
 
 from transcripcion_local.config import EngineConfig
 from transcripcion_local.errors import CudaUnavailableError, ModelLoadError, TranscriptionError
+from transcripcion_local.hotwords import MAX_HOTWORDS_TOKENS, fit_hotwords
 from transcripcion_local.results import Segment, Word
 
 logger = logging.getLogger(__name__)
@@ -144,11 +145,14 @@ class Engine:
 
         faster-whisper entrega un generador perezoso: el computo ocurre al recorrerlo, por
         eso se convierte a lista aqui y el tiempo medido por quien llama incluye todo.
-        hotwords e initial_prompt son pistas de vocabulario; condition_on_previous_text y
+        hotwords e initial_prompt son pistas de vocabulario; hotwords se recorta a los primeros
+        terminos que caben en el prompt (ver hotwords.py). condition_on_previous_text y
         hallucination_silence_threshold frenan los bucles en audios largos (sus valores por
         defecto son los de faster-whisper 1.2.1). on_progress recibe el fin de cada tramo,
         en segundos de audio, a medida que avanza.
         """
+        if hotwords:
+            hotwords = self._fit_hotwords(hotwords)
         try:
             raw_segments, _info = self.model.transcribe(
                 audio,
@@ -164,6 +168,31 @@ class Engine:
             return [_to_segment(raw, on_progress) for raw in raw_segments]
         except _ENGINE_ERRORS as exc:
             raise TranscriptionError(f"Falló la transcripción en {self.device}: {exc}") from exc
+
+    def _fit_hotwords(self, hotwords: str) -> str | None:
+        """
+        El vocabulario que cabe en el prompt, con un aviso si se omite alguno.
+
+        Sin el tokenizador del modelo (otro backend) se pasa tal cual.
+        """
+        tokenizer = getattr(self.model, "hf_tokenizer", None)
+        if tokenizer is None:
+            return hotwords
+
+        def count_tokens(text: str) -> int:
+            return len(tokenizer.encode(text, add_special_tokens=False).ids)
+
+        kept, dropped = fit_hotwords(hotwords, count_tokens)
+        if dropped:
+            logger.warning(
+                "El vocabulario pasa de %d tokens y no cabe en el prompt de Whisper: se usan %d "
+                "términos y se omiten %d (%s). Pon primero los más importantes",
+                MAX_HOTWORDS_TOKENS,
+                len(kept.split(", ")) if kept else 0,
+                len(dropped),
+                ", ".join(dropped),
+            )
+        return kept or None
 
 
 def _to_segment(raw: Any, on_progress: Callable[[float], None] | None) -> Segment:

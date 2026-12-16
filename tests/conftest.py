@@ -36,6 +36,8 @@ class FakeBackend:
     transcribe_error: Exception | None = None
     model_kwargs: dict = field(default_factory=dict)
     transcribe_kwargs: dict = field(default_factory=dict)
+    # Tokenizador del modelo (hf_tokenizer); None, como un backend que no lo expone.
+    tokenizer: object | None = None
 
 
 @pytest.fixture
@@ -52,6 +54,7 @@ def backend(monkeypatch: pytest.MonkeyPatch) -> FakeBackend:
             if state.load_error is not None:
                 raise state.load_error
             state.model_kwargs = {"model": model, **kwargs}
+            self.hf_tokenizer = state.tokenizer
 
         def transcribe(self, audio: object, **kwargs: object):
             state.transcribe_kwargs = dict(kwargs)
@@ -71,3 +74,10 @@ def backend(monkeypatch: pytest.MonkeyPatch) -> FakeBackend:
         types.SimpleNamespace(get_cuda_device_count=get_cuda_device_count),
     )
     return state
+
+
+class WordTokenizer:
+    """Tokenizador falso: un token por palabra, con la firma de tokenizers.Tokenizer."""
+
+    def encode(self, text: str, add_special_tokens: bool = True) -> types.SimpleNamespace:
+        return types.SimpleNamespace(ids=text.split())
