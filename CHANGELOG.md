@@ -4,6 +4,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versione
 
 ## [Sin publicar]
 
+## [0.2.2] - 2026-12-16
+
 ### Corregido
 - Un vocabulario largo en `--hotwords` (o `hotwords=` de `Engine.transcribe`) hacía fallar la transcripción con «The maximum decoding length must be > 0» a los pocos minutos de audio, y uno algo menor cortaba ventanas enteras sin avisar. faster-whisper suma al prompt hasta 223 tokens de vocabulario y 223 del texto anterior, y Whisper solo admite 448 por ventana. Ahora se usan los primeros términos que caben en 40 tokens y un aviso dice cuáles se omiten. Medido en 22 min de voz: con 326 tokens fallaba; con 80 salía el 86 % de las palabras, con huecos de 20-30 s; con 40, el 97 %, sin huecos.
 
